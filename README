@@ -1,0 +1,48 @@
+,md
+# Terraform Lab 3
+
+## Project Description
+This project demonstrates setting up an **AWS infrastructure backend** using Terraform.  
+It includes a **secure S3 bucket** for remote state storage, **versioning**, **encryption**, **public access blocking**, and **DynamoDB table for state locking**.
+
+---
+
+## Prerequisites
+Before running this project, ensure you have the following installed and configured:
+
+- [Terraform](https://developer.hashicorp.com/terraform/downloads) (v1.6+ recommended)
+- [AWS CLI](https://aws.amazon.com/cli/) configured with credentials
+- Git
+- Access to an AWS account with permissions to create S3 buckets and DynamoDB tables
+
+---
+
+## Setup Instructions
+
+1. **Clone the repository**
+```bash
+git clone <your-repo-url>
+cd terraform-lab3
+
+
+Initialize Terraform
+terraform init
+
+This will configure the backend and download required providers.
+
+Preview the infrastructure
+terraform plan
+
+See what resources will be created or modified.
+
+Apply the configuration
+terraform apply
+
+Terraform will create the S3 bucket, DynamoDB table (for locking), and any other resources defined in main.tf.
+Confirm when prompted by typing yes.
+
+Destroy the infrastructure
+terraform destroy
+
+This will delete all resources created by Terraform.
+Confirm when prompted by typing yes.
