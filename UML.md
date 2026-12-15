@@ -13,11 +13,10 @@ skinparam activity {
 }
 skinparam ArrowColor #566573
 
-start
-
 |ExperimentManager|
 :Ініціалізація експерименту;
 :Зчитування конфігурації;
+start
 
 |DatasetManager|
 :Завантаження набору фактів;
