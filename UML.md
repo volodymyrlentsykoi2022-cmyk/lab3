@@ -1,8 +1,6 @@
 ```plantuml
 
-@startuml Representation_Extraction_Compact
-
-title Вилучення прихованих представлень та навчання проб
+@startuml 
 
 left to right direction
 
