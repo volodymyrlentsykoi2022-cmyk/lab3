@@ -1,48 +1,58 @@
-,md
-# Terraform Lab 3
 
-## Project Description
-This project demonstrates setting up an **AWS infrastructure backend** using Terraform.  
-It includes a **secure S3 bucket** for remote state storage, **versioning**, **encryption**, **public access blocking**, and **DynamoDB table for state locking**.
+@startuml Representation_Extraction_Flowchart
 
----
+title Блок-схема вилучення прихованих представлень і навчання проб
 
-## Prerequisites
-Before running this project, ensure you have the following installed and configured:
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+    BackgroundColor #EAF2F8
+    BorderColor #2874A6
+    FontColor #1B2631
+    DiamondBackgroundColor #FCF3CF
+    DiamondBorderColor #B7950B
+    StartColor #239B56
+    EndColor #C0392B
+}
+skinparam ArrowColor #566573
 
-- [Terraform](https://developer.hashicorp.com/terraform/downloads) (v1.6+ recommended)
-- [AWS CLI](https://aws.amazon.com/cli/) configured with credentials
-- Git
-- Access to an AWS account with permissions to create S3 buckets and DynamoDB tables
+start
 
----
+:Отримання фактичного твердження;
+:Формування текстового запиту;
+:Токенізація вхідного тексту;
 
-## Setup Instructions
+:Передавання токенів до Qwen2.5-3B;
+:Виконання прямого проходу моделі\nз output_hidden_states=True;
 
-1. **Clone the repository**
-```bash
-git clone <your-repo-url>
-cd terraform-lab3
+:Отримання прихованих станів\nh0, h1, ..., hL;
+:Вибір вектора останнього токена\nдля кожного шару;
 
+:Збереження векторів представлень\nта мітки факту;
 
-Initialize Terraform
-terraform init
+if (Оброблено всі твердження?) then (Ні)
+    :Перехід до наступного твердження;
+    --> :Отримання фактичного твердження;
+else (Так)
+    :Формування матриць представлень\nдля кожного шару;
+endif
 
-This will configure the backend and download required providers.
+:Розподіл даних на навчальну,\nвалідаційну та тестову вибірки;
 
-Preview the infrastructure
-terraform plan
+:Ініціалізація проби для шару;
 
-See what resources will be created or modified.
+while (Залишилися необроблені шари?) is (Так)
+    :Вибір представлень поточного шару;
+    :Навчання лінійного класифікатора;
+    :Налаштування за валідаційною вибіркою;
+    :Оцінювання на тестовій вибірці;
+    :Збереження проби та метрик;
+endwhile (Ні)
 
-Apply the configuration
-terraform apply
+:Порівняння результатів між шарами;
+:Побудова графіка залежності якості\nдекодування від номера шару;
 
-Terraform will create the S3 bucket, DynamoDB table (for locking), and any other resources defined in main.tf.
-Confirm when prompted by typing yes.
+stop
 
-Destroy the infrastructure
-terraform destroy
-
-This will delete all resources created by Terraform.
-Confirm when prompted by typing yes.
+@enduml
