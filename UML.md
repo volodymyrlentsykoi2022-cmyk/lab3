@@ -1,8 +1,5 @@
 ```plantuml
 @startuml 
-
-title Блок-схема вилучення прихованих представлень і навчання проб
-
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
