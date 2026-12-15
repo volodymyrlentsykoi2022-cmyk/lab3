@@ -1,5 +1,7 @@
 ```plantuml
-@startuml 
+@startuml
+
+title Вилучення прихованих представлень та навчання проб
 
 left to right direction
 
