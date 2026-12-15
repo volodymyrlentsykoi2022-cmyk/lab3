@@ -2,8 +2,6 @@
 
 @startuml 
 
-left to right direction
-
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
