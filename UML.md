@@ -1,78 +1,135 @@
 ```plantuml
-@startuml Activity_Diagram
 
-skinparam dpi 300
+@startuml Class_Diagram
+
+title UML-діаграма класів системи
+
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 11
-
-skinparam swimlane {
-    TitleFontSize 11
-    TitleFontStyle bold
-    BorderColor #ABB2B9
-    BorderThickness 1
-}
-
-skinparam wrapWidth 130
-skinparam maxMessageSize 130
-
-skinparam activity {
+skinparam class {
     BackgroundColor #EAF2F8
     BorderColor #2874A6
     FontColor #1B2631
-    DiamondBackgroundColor #FCF3CF
-    DiamondBorderColor #B7950B
-    Padding 6
+    ArrowColor #566573
+}
+skinparam package {
+    BackgroundColor #F8F9F9
+    BorderColor #AAB7B8
 }
 skinparam ArrowColor #566573
 
-|Experiment\nManager|
-start
-:Ініціалізація експерименту;
-:Зчитування конфігурації;
+package "Керування експериментом" {
+    class ExperimentManager {
+        - config: dict
+        - dataset_manager: DatasetManager
+        - resource_manager: ResourceManager
+        - storage_manager: StorageManager
+        + run_experiment(): void
+        + initialize(): void
+        + finalize(): void
+    }
+}
 
-|Dataset\nManager|
-:Завантаження набору фактів;
-:Перевірка та підготовка даних;
-:Формування вибірок;
+package "Робота з даними" {
+    class DatasetManager {
+        - dataset: DataFrame
+        - train_data: DataFrame
+        - validation_data: DataFrame
+        - test_data: DataFrame
+        + load_dataset(): void
+        + preprocess_data(): void
+        + split_dataset(): void
+        + create_prompts(): list
+    }
 
-|Resource\nManager|
-:Перевірка доступних обчислювальних ресурсів;
-:Визначення параметрів обробки даних;
+    class StorageManager {
+        + save_activations(): void
+        + load_activations(): ndarray
+        + save_probe(): void
+        + save_metrics(): void
+        + save_results(): void
+    }
+}
 
-|Qwen\nModel|
-:Завантаження Qwen2.5-3B;
+package "Мовна модель та представлення" {
+    abstract class BaseModel {
+        + load_model(): void
+        + generate(prompt): str
+        + get_hidden_states(prompt): list
+    }
 
-|Activation\nExtractor|
-:Формування запитів;
-:Отримання прихованих станів;
-:Вилучення векторів останнього токена;
+    class QwenModel {
+        - model_name: str
+        - tokenizer: object
+        - model: object
+        + load_model(): void
+        + generate(prompt): str
+        + get_hidden_states(prompt): list
+    }
 
-|Storage\nManager|
-:Збереження прихованих представлень;
+    class ActivationExtractor {
+        - model: BaseModel
+        + extract( prompts ): ndarray
+        + extract_last_token(): ndarray
+        + save_activations(): void
+    }
+}
 
-|Probe\nTrainer|
-:Навчання окремих проб для кожного шару;
-:Оцінювання якості декодування;
-:Збереження навчених проб;
+package "Аналіз та оцінювання" {
+    class ProbeTrainer {
+        - probes: dict
+        + train_probe(layer, X, y): object
+        + validate_probe(): dict
+        + evaluate_probe(): dict
+    }
 
-|Generation\nEvaluator|
-:Генерація відповідей моделі;
-:Визначення правильності відповідей;
+    class GenerationEvaluator {
+        - model: BaseModel
+        + generate_answers(): list
+        + evaluate_answers(): dict
+        + compare_predictions(): dict
+    }
 
-|Results\nAnalyzer|
-:Порівняння прогнозів проб і відповідей моделі;
-:Обчислення метрик;
-:Побудова таблиць та графіків;
+    class ResultsAnalyzer {
+        + calculate_metrics(): dict
+        + compare_layers(): DataFrame
+        + build_tables(): void
+        + plot_layer_performance(): void
+    }
+}
 
-|Storage\nManager|
-:Збереження результатів експерименту;
+package "Керування ресурсами" {
+    class ResourceManager {
+        - device: str
+        - batch_size: int
+        + detect_resources(): dict
+        + configure_device(): str
+        + manage_memory(): void
+    }
+}
 
-|Experiment\nManager|
-:Завершення експерименту;
+BaseModel <|-- QwenModel
 
-stop
+ExperimentManager *-- DatasetManager
+ExperimentManager *-- ResourceManager
+ExperimentManager *-- StorageManager
+
+ExperimentManager --> ActivationExtractor
+ExperimentManager --> ProbeTrainer
+ExperimentManager --> GenerationEvaluator
+ExperimentManager --> ResultsAnalyzer
+
+ActivationExtractor --> BaseModel
+ProbeTrainer --> StorageManager
+ActivationExtractor --> StorageManager
+GenerationEvaluator --> BaseModel
+ResultsAnalyzer --> StorageManager
+
+ResourceManager ..> BaseModel : керує ресурсами
+
+@enduml
+
 
 @enduml
 ```
