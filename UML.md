@@ -1,73 +1,57 @@
 ```plantuml
 
+@startuml DFD_Diagram
 
-@startuml System_Architecture
-
-title Структурна схема експериментальної системи
+title DFD-діаграма потоків даних системи
 
 left to right direction
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam componentStyle rectangle
-skinparam packageStyle rectangle
 skinparam ArrowColor #566573
-skinparam package {
-    BackgroundColor #F8F9F9
-    BorderColor #AAB7B8
-}
-skinparam component {
+skinparam rectangle {
     BackgroundColor #EAF2F8
     BorderColor #2874A6
 }
+skinparam database {
+    BackgroundColor #FCF3CF
+    BorderColor #B7950B
+}
 
 rectangle "Користувач" as User
-rectangle "Конфігурація\nексперименту" as Config
-rectangle "Набір\nфактів" as Dataset
+rectangle "Набір фактів" as Facts
 
-package "Експериментальна система" {
-    component "ExperimentManager" as EM
+rectangle "1. Підготовка\nданих" as P1
+rectangle "2. Вилучення\nприхованих станів" as P2
+rectangle "3. Навчання\nлінійних проб" as P3
+rectangle "4. Генерація та\nоцінювання відповідей" as P4
+rectangle "5. Аналіз\nрезультатів" as P5
 
-    package "Обробка даних" {
-        component "DatasetManager" as DM
-        component "ActivationExtractor" as AE
-    }
+rectangle "Qwen2.5-3B" as Model
 
-    package "Модулі аналізу" {
-        component "ProbeTrainer" as PT
-        component "GenerationEvaluator" as GE
-        component "ResultsAnalyzer" as RA
-    }
+database "D1: Приховані\nпредставлення" as D1
+database "D2: Навчені\nпроби" as D2
+database "D3: Результати\nексперименту" as D3
 
-    component "ResourceManager" as RM
-    component "StorageManager" as SM
-}
+User --> P1 : конфігурація
+Facts --> P1 : фактичні твердження
 
-package "Мовна модель" {
-    component "Qwen2.5-3B" as Qwen
-}
+P1 --> P2 : підготовлені дані
+P2 --> Model : токенізовані запити
+Model --> P2 : приховані стани
+P2 --> D1 : вектори представлень
 
-database "Файлове сховище\n(CSV, NPY, JSON,\nмоделі проб, графіки)" as Storage
+D1 --> P3 : матриці ознак
+P3 --> D2 : навчені проби
+D1 --> P4 : тестові твердження
+P4 --> Model : запити на генерацію
+Model --> P4 : відповіді
+D2 --> P5 : прогнози проб
+P4 --> P5 : оцінки відповідей
+P5 --> D3 : метрики та графіки
 
-User --> EM
-Config --> EM
-Dataset --> DM
-
-EM --> DM
-EM --> AE
-EM --> PT
-EM --> GE
-EM --> RA
-EM --> RM
-
-DM --> AE
-AE --> Qwen
-AE --> SM
-PT --> SM
-GE --> Qwen
-RA --> SM
-SM --> Storage
-RM ..> Qwen : керування\nресурсами
+D1 --> P5 : результати декодування
+User <-- P5 : підсумкові результати
 
 @enduml
 
