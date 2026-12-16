@@ -1,70 +1,61 @@
 ```plantuml
 
-@startuml DFD_Diagram
+@startuml File_Structure
 
-title DFD-діаграма потоків даних системи
+title Файлова структура програмного проєкту
 
-' Flow vertically down the page instead of horizontally
 top to bottom direction
-
-' Crisp export and compact spacing for Word
-skinparam dpi 300
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 11
-skinparam nodesep 25
-skinparam ranksep 30
-skinparam wrapWidth 130
-
+skinparam packageStyle rectangle
 skinparam ArrowColor #566573
-skinparam ArrowFontSize 10
-
-skinparam rectangle {
+skinparam package {
+    BackgroundColor #F8F9F9
+    BorderColor #AAB7B8
+}
+skinparam folder {
     BackgroundColor #EAF2F8
     BorderColor #2874A6
-    FontColor #1B2631
-}
-skinparam database {
-    BackgroundColor #FCF3CF
-    BorderColor #B7950B
-    FontColor #1B2631
 }
 
-rectangle "Користувач" as User
-rectangle "Набір фактів" as Facts
+folder "project/" as Root {
+    folder "models/" as Models {
+        file "base_model.py"
+        file "qwen_model.py"
+    }
 
-rectangle "1. Підготовка\nданих" as P1
-rectangle "2. Вилучення\nприхованих станів" as P2
-rectangle "3. Навчання\nлінійних проб" as P3
-rectangle "4. Генерація та\nоцінювання відповідей" as P4
-rectangle "5. Аналіз\nрезультатів" as P5
+    folder "modules/" as Modules {
+        file "dataset_manager.py"
+        file "activation_extractor.py"
+        file "probe_trainer.py"
+        file "generation_evaluator.py"
+        file "results_analyzer.py"
+    }
 
-rectangle "Qwen2.5-3B" as Model
+    folder "data/" as Data {
+        folder "raw/" as Raw
+        folder "processed/" as Processed
+    }
 
-database "D1: Приховані\nпредставлення" as D1
-database "D2: Навчені\nпроби" as D2
-database "D3: Результати\nексперименту" as D3
+    folder "results/" as Results {
+        folder "experiment_001/" as Exp {
+            folder "activations/" as Activations
+            folder "probes/" as Probes
+            folder "predictions/" as Predictions
+            folder "metrics/" as Metrics
+            folder "plots/" as Plots
+        }
+    }
 
-User --> P1 : конфігурація
-Facts --> P1 : фактичні твердження
+    folder "utils/" as Utils {
+        file "storage.py"
+        file "visualization.py"
+    }
 
-P1 --> P2 : підготовлені дані
-P2 -right-> Model : токенізовані запити
-Model -left-> P2 : приховані стани
-P2 --> D1 : вектори представлень
-
-D1 --> P3 : матриці ознак
-P3 --> D2 : навчені проби
-D1 --> P4 : тестові твердження
-P4 -right-> Model : запити на генерацію
-Model -left-> P4 : відповіді
-D2 --> P5 : прогнози проб
-P4 --> P5 : оцінки відповідей
-P5 --> D3 : метрики та графіки
-
-D1 --> P5 : результати декодування
-P5 --> User : підсумкові результати
+    file "main.py"
+    file "config.yaml"
+}
 
 @enduml
 
