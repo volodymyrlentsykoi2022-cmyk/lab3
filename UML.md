@@ -5,26 +5,33 @@ title Файлова структура програмного проєкту
 
 top to bottom direction
 
-' Crisp export and compact spacing for Word
+' Layout and export parameters (not CSS properties)
 skinparam dpi 300
-skinparam backgroundColor white
-skinparam shadowing false
-skinparam defaultFontName Arial
-skinparam defaultFontSize 11
 skinparam nodesep 15
 skinparam ranksep 20
-skinparam Padding 4
 
-skinparam folder {
+<style>
+document {
+    BackgroundColor white
+}
+root {
+    FontName Arial
+    FontSize 11
+    Shadowing 0
+}
+folder {
     BackgroundColor #EAF2F8
-    BorderColor #2874A6
+    LineColor #2874A6
     FontColor #1B2631
+    Padding 4
 }
-skinparam file {
+file {
     BackgroundColor #FFFFFF
-    BorderColor #566573
+    LineColor #566573
     FontColor #1B2631
+    Padding 4
 }
+</style>
 
 folder "project/" as Root {
 
